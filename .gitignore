@@ -1,0 +1,11 @@
+/build*/
+/dist/
+/.vs/
+__pycache__/
+*.pyc
+*.user
+.env
+.env.*
+!*.env.example
+!examples/*.env
+!examples/*.env.example

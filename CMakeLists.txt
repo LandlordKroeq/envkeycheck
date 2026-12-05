@@ -1,0 +1,21 @@
+cmake_minimum_required(VERSION 3.20)
+project(envkeycheck VERSION 0.1.0 LANGUAGES CXX)
+
+add_executable(envkeycheck src/main.cpp)
+target_compile_features(envkeycheck PRIVATE cxx_std_20)
+set_target_properties(envkeycheck PROPERTIES CXX_EXTENSIONS OFF)
+target_compile_definitions(envkeycheck PRIVATE ENVKEYCHECK_VERSION="${PROJECT_VERSION}")
+if(MSVC)
+  target_compile_options(envkeycheck PRIVATE /W4 /WX /permissive- /utf-8 /EHsc)
+  set_property(TARGET envkeycheck PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+else()
+  target_compile_options(envkeycheck PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+
+include(CTest)
+if(BUILD_TESTING)
+  find_package(Python3 3.10 REQUIRED COMPONENTS Interpreter)
+  add_test(NAME cli COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_cli.py" "$<TARGET_FILE:envkeycheck>")
+endif()
+install(TARGETS envkeycheck RUNTIME DESTINATION bin)
